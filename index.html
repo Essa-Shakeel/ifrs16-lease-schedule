@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" style="--accent:#0e7490">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IFRS 16 Lease Schedule · Free Open-Source Calculator</title>
+<meta name="description" content="Lease liability and right-of-use asset schedules with journal entries under IFRS 16.">
+<meta property="og:title" content="IFRS 16 Lease Schedule">
+<meta property="og:description" content="Lease liability and right-of-use asset schedules with journal entries under IFRS 16.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://essa-shakeel.github.io/ifrs16-lease-schedule/">
+<meta property="og:image" content="https://essa-shakeel.github.io/ifrs16-lease-schedule/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://essa-shakeel.github.io/ifrs16-lease-schedule/assets/og.png">
+<meta name="theme-color" content="#0e7490">
+<meta name="author" content="Essa Shakeel">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e7490'/%3E%3Ctext x='16' y='22' font-size='17' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E$%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://essa-shakeel.github.io/finance-100/">Finance 100</a>
+  <span class="tag">#85 · Business & Freelance</span>
+  <a class="gh" href="https://github.com/Essa-Shakeel/ifrs16-lease-schedule">View source on GitHub</a>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>IFRS 16 Lease Schedule</h1>
+    <p class="lead">Lease liability and right-of-use asset schedules with journal entries under IFRS 16.</p>
+  </section>
+
+  <div class="grid">
+    <form id="inputs" class="card" autocomplete="off" onsubmit="return false">
+      <h2>Your numbers</h2>
+      <div class="row">
+        <label class="field"><span>Payment ($)</span><input type="number" name="payment" value="4850" min="0" step="any"></label>
+        <label class="field"><span>Frequency</span><select name="freq"><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Term (payments)</span><input type="number" name="periods" value="60" min="1" max="600" step="1"></label>
+        <label class="field"><span>Payment timing</span><select name="timing"><option value="arrears" selected>In arrears (end of period)</option><option value="advance">In advance (start of period)</option></select></label>
+      </div>
+      <label class="field"><span>Incremental borrowing rate (% a year)</span><input type="number" name="rate" value="6.25" min="0" step="any"><small>Treated as an effective annual rate. Periodic rate = (1 + r)^(1/f) - 1.</small></label>
+      <div class="row">
+        <label class="field"><span>Initial direct costs ($)</span><input type="number" name="idc" value="3200" min="0" step="any"></label>
+        <label class="field"><span>Lease incentives ($)</span><input type="number" name="incentive" value="5000" min="0" step="any"></label>
+        <label class="field"><span>Restoration costs ($)</span><input type="number" name="restoration" value="0" min="0" step="any"></label>
+      </div>
+      <details>
+        <summary>Import inputs from CSV</summary>
+        <p class="muted">Rows of name,value using payment, freq, periods, timing, rate, idc, incentive, restoration. The exported CSV starts with these rows.</p>
+        <textarea id="paste" rows="6" aria-label="Paste CSV" placeholder="payment,4850&#10;freq,monthly&#10;periods,60&#10;timing,arrears&#10;rate,6.25"></textarea>
+        <div class="actions"><input type="file" id="file" accept=".csv,text/csv" aria-label="CSV file"><button type="button" id="apply" class="ghost small">Apply pasted CSV</button></div>
+      </details>
+      <div class="actions">
+        <button type="button" id="example" class="ghost">Load example</button>
+        <button type="button" id="clear" class="ghost">Clear</button>
+        <button type="button" id="export" class="ghost">Export CSV</button>
+      </div>
+    </form>
+    <section id="results" class="card" aria-live="polite">
+      <h2>Results</h2>
+      <div id="kpis" class="kpis"></div>
+      <p class="note" id="verdict"></p>
+      <div class="chart"><canvas id="chart" role="img" aria-label="Line chart of lease liability and right-of-use asset balances by period"></canvas></div>
+      <h3>Lease liability schedule</h3>
+      <div id="liab"></div>
+      <h3>Right-of-use asset schedule</h3>
+      <div id="rou"></div>
+      <h3>Journal entries (first 3 periods; full set in the CSV)</h3>
+      <div id="jnl"></div>
+      <h3>Liability at the end of year 1</h3>
+      <div id="split"></div>
+      <h3>What to do next</h3>
+      <p class="note" id="next"></p>
+    </section>
+  </div>
+
+  <section class="card how">
+    <h2>How it works</h2>
+    <p><strong>Liability.</strong> The lease liability at commencement is the present value of the lease payments not yet paid: <code>PV = P x (1 - (1 + i)^-n) / i</code> for payments in arrears. For payments in advance, the first payment is made at commencement, so the liability is the present value of the remaining n - 1 payments, the first of which falls at the end of period 1. The rate is an incremental borrowing rate entered as an effective annual rate, so the periodic rate is <code>i = (1 + r)^(1/f) - 1</code>, where f is payments per year (12, 4 or 1). The page shows i.</p>
+    <p><strong>Schedule.</strong> Each period: interest = opening balance x i, closing = opening + interest - payment. For payments in advance the schedule starts after the first payment, so the last period has no interest or payment. Interest and balances are rounded to cents each period, and the last period's interest absorbs the rounding so the liability ends at exactly zero.</p>
+    <p><strong>Right-of-use asset.</strong> <code>ROU = liability + payments made at or before commencement + initial direct costs + restoration costs - lease incentives</code>, depreciated straight-line over the lease term. The commencement entry debits the ROU asset and credits the liability, cash paid (the first payment when in advance, and direct costs) and the restoration provision, and treats incentives as cash received.</p>
+    <p><strong>Current and non-current.</strong> At the end of year 1, the current portion is the principal that will be repaid over the next 12 months (closing balance now less closing balance 12 months later). The rest is non-current.</p>
+    <p>Limits: fixed payments only, no variable payments, indexation, extension options or modifications. The restoration amount is entered at present value and is not unwound. The asset is depreciated over the lease term, as when ownership does not transfer. Check the treatment against your own policy and the standard.</p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  Built by <a href="https://www.essashakeel.com">Essa Shakeel</a> ·
+  <a href="https://github.com/Essa-Shakeel/ifrs16-lease-schedule">Source code (MIT)</a> ·
+  Part of <a href="https://essa-shakeel.github.io/finance-100/">Finance 100</a>, 100 free open-source money tools.<br>
+  Educational tool, not financial advice. Runs 100% in your browser: nothing you type is sent anywhere.
+</div></footer>
+</body>
+</html>

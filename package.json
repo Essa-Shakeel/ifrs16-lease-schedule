@@ -1,0 +1,14 @@
+{
+  "name": "ifrs16-lease-schedule",
+  "version": "1.0.0",
+  "description": "Lease liability and right-of-use asset schedules with journal entries under IFRS 16.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Essa Shakeel (https://www.essashakeel.com)",
+  "homepage": "https://essa-shakeel.github.io/ifrs16-lease-schedule/",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "start": "npx --yes serve ."
+  }
+}

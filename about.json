@@ -1,0 +1,12 @@
+{
+  "features": [
+    "Lease liability schedule: opening, interest, payment, closing for every period",
+    "Right-of-use asset schedule with straight-line depreciation",
+    "Commencement and per-period journal entries, first three shown and the full set in the CSV",
+    "Current and non-current split of the liability at the end of year 1",
+    "Monthly, quarterly or annual payments, in advance or in arrears",
+    "Imports inputs from a CSV file or pasted text and exports every schedule"
+  ],
+  "how": "The liability is the present value of the payments, `PV = P x (1 - (1 + i)^-n) / i`, with the periodic rate `i = (1 + r)^(1/f) - 1` from an effective annual borrowing rate. Interest is `opening x i`. The ROU asset is `liability + direct costs + restoration - incentives`, depreciated straight-line over the term.",
+  "topics": ["ifrs-16", "lease-accounting", "accounting", "cpa-canada"]
+}
